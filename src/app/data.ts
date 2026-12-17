@@ -64,3 +64,34 @@ export const navigation: NavGroup[] = [
 export const news: Detail = { title: "What's New", detail: 'Explore the RFQ360 Pro experience, from RFQs and quotations to purchase orders and contracts.' };
 
 export const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const problem = {
+  benefits: ['Reduce manual work', 'Improve quotation speed', 'Protect your margins', 'Gain complete visibility'],
+  callout: {
+    title: 'Sound familiar?',
+    text: 'Supplier quotes buried in inboxes, landed-cost calculated in a dozen different spreadsheets, and no single place to see where every RFQ actually stands. RFQ360 Pro was built to fix exactly that.',
+  },
+};
+
+export const workflow: Detail[] = [
+  { title: 'Request', detail: 'Receive and manage customer RFQs.' },
+  { title: 'Source', detail: 'Identify suppliers and issue supplier RFQs.' },
+  { title: 'Receive', detail: 'Capture supplier pricing, delivery terms and commercial information.' },
+  { title: 'Calculate', detail: 'Calculate the complete landed cost.' },
+  { title: 'Analyze', detail: 'Apply commercial policies and calculate margins.' },
+  { title: 'Select', detail: 'Compare supplier offers and select the best option.' },
+  { title: 'Quote', detail: 'Generate professional customer quotations.' },
+  { title: 'Win', detail: 'Convert approved quotations into customer orders.' },
+  { title: 'Deliver', detail: 'Manage procurement, shipments and delivery.' },
+  { title: 'Analyze', detail: 'Track profitability, delivery and business performance.' },
+];
+
+export type Phase = Detail & { label: string; tagline: string; icon: string; featured?: boolean };
+export const phases: Phase[] = [
+  { label: 'Phase 1', title: 'RFQ & Quotation Management', tagline: 'From Customer Request to Profitable Quotation', icon: 'document',
+    detail: 'Transform complex RFQs into accurate, professional quotations through a structured workflow.' },
+  { label: 'Phase 2', title: 'Order & Delivery Management', tagline: 'From Customer PO to Final Delivery', icon: 'truck',
+    detail: 'Once the customer accepts the quotation, RFQ360 Pro continues the workflow.' },
+  { label: 'Phase 3', title: 'Accounts & Business Visibility', tagline: 'Understand the Complete Commercial Picture', icon: 'trend', featured: true,
+    detail: 'Bring financial and delivery visibility into one management view.' },
+];

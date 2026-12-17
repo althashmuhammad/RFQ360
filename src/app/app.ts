@@ -5,11 +5,14 @@ import { HeroComponent } from './hero.component';
 import { PanelDialogComponent } from './panel-dialog.component';
 import { ParallaxDirective } from './parallax.directive';
 import { SiteHeaderComponent } from './site-header.component';
+import { PhasesSectionComponent } from './phases-section.component';
+import { ProblemSectionComponent } from './problem-section.component';
 import { SuiteSectionComponent } from './suite-section.component';
+import { WorkflowSectionComponent } from './workflow-section.component';
 
 @Component({
   selector: 'app-root',
-  imports: [SiteHeaderComponent, HeroComponent, FeatureCardsComponent, PanelDialogComponent, ParallaxDirective, SuiteSectionComponent],
+  imports: [SiteHeaderComponent, HeroComponent, FeatureCardsComponent, PanelDialogComponent, ParallaxDirective, SuiteSectionComponent, ProblemSectionComponent, WorkflowSectionComponent, PhasesSectionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main appParallax id="top" class="relative isolate flex min-h-svh flex-col overflow-hidden rounded-b-[clamp(36px,5vw,80px)] border-b border-white bg-[#F8F5FF]">
@@ -23,6 +26,9 @@ import { SuiteSectionComponent } from './suite-section.component';
       <app-panel-dialog [(panel)]="panel" [(focusArea)]="focusArea" [(preview)]="preview" [trigger]="trigger()" />
     </main>
     <app-suite-section />
+    <app-problem-section />
+    <app-workflow-section />
+    <app-phases-section (open)="openPanel($event)" />
   `,
 })
 export class App {

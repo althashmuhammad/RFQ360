@@ -6,3 +6,11 @@ export const frostedMenu = 'border border-white/90 bg-[#f8f4ff]/90 bg-[linear-gr
 export const menuGlide = 'origin-top transition-[opacity,translate,scale,visibility] duration-[340ms] ease-glide';
 export const menuPose = (open: boolean) => (open ? 'visible opacity-100' : 'invisible opacity-0 motion-safe:-translate-y-2 motion-safe:scale-[.975]');
 export const depth = (x: number, y: number) => `translate3d(calc(var(--px) * ${x}px), calc(var(--py) * ${y}px), 0)`;
+
+// Section building blocks shared by the sections below the hero.
+export const eyebrow = 'inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/50 px-3.5 py-1.5 text-[13px] font-medium text-ink-muted shadow-[inset_0_1px_0_#fff] backdrop-blur-xl';
+export const sectionTitle = 'text-[clamp(32px,3.6vw,52px)] leading-[1.06] font-bold tracking-[-.04em] text-balance';
+export const accentText = 'bg-[linear-gradient(175deg,#6d28d9_10%,#9333ea_90%)] bg-clip-text text-transparent';
+export const glassPill = `inline-flex items-center gap-2 rounded-full py-2.5 pr-5 pl-3 text-[15px] font-medium ${glass}`;
+export const iconTile = 'grid size-12 shrink-0 place-items-center rounded-[15px] border border-white/80 bg-[linear-gradient(145deg,#fdf8ff,#e6d6fd_70%,#d6cafc)] text-[#6d28d9] shadow-[inset_0_1px_2px_#fff,0_4px_12px_-4px_#7045bc40]';
+export const liftCard = 'transition-[translate,box-shadow,background-color] duration-[380ms] ease-glide hover:bg-white/60 hover:shadow-[inset_0_1px_0_white,0_0_0_1px_#7c3aed40,0_28px_60px_-22px_#6333be66] motion-safe:hover:-translate-y-1';

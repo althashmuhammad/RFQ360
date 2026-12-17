@@ -39,17 +39,41 @@ export class WireGlobeComponent {
     const state = { yaw: 0.6, pitch: baseTilt, vYaw: autoSpin, vPitch: 0, dragging: false, lastX: 0, lastY: 0, lastT: 0 };
     let scale = 1, dpr = 1, raf = 0, last = 0, visible = true;
 
-    const draw = () => {
-      ctx.clearRect(0, 0, 1000, 1000);
-      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw), cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    // The glow, sphere body, rim and shine never change while spinning, so they are painted once per size
+    // into two cached layers (behind and in front of the lines). Each frame then only strokes the wires.
+    const back = document.createElement('canvas'), front = document.createElement('canvas');
+    const paintLayers = () => {
+      for (const layer of [back, front]) { layer.width = canvas.width; layer.height = canvas.height; }
+      const b = back.getContext('2d'), f = front.getContext('2d');
+      if (!b || !f) return;
+      b.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+      f.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
 
-      const atmosphere = ctx.createRadialGradient(CX, CY, R * 0.92, CX, CY, R * 1.38);
+      const atmosphere = b.createRadialGradient(CX, CY, R * 0.92, CX, CY, R * 1.38);
       atmosphere.addColorStop(0, 'rgba(167,139,250,.42)'); atmosphere.addColorStop(.45, 'rgba(196,170,255,.18)'); atmosphere.addColorStop(1, 'rgba(240,232,255,0)');
-      ctx.fillStyle = atmosphere; ctx.beginPath(); ctx.arc(CX, CY, R * 1.38, 0, TAU); ctx.fill();
+      b.fillStyle = atmosphere; b.beginPath(); b.arc(CX, CY, R * 1.38, 0, TAU); b.fill();
 
-      const body = ctx.createRadialGradient(CX, CY - R * 0.75, 0, CX, CY, R);
+      const body = b.createRadialGradient(CX, CY - R * 0.75, 0, CX, CY, R);
       body.addColorStop(0, 'rgba(255,255,255,.9)'); body.addColorStop(.42, 'rgba(240,234,255,.62)'); body.addColorStop(.86, 'rgba(205,190,255,.42)'); body.addColorStop(1, 'rgba(255,255,255,.7)');
-      ctx.fillStyle = body; ctx.beginPath(); ctx.arc(CX, CY, R, 0, TAU); ctx.fill();
+      b.fillStyle = body; b.beginPath(); b.arc(CX, CY, R, 0, TAU); b.fill();
+
+      f.save();
+      f.shadowColor = 'rgba(168,85,247,.6)'; f.shadowBlur = 26 * dpr;
+      f.strokeStyle = 'rgba(255,255,255,.95)'; f.lineWidth = 2.2 / scale;
+      f.beginPath(); f.arc(CX, CY, R, 0, TAU); f.stroke();
+      f.restore();
+
+      const shine = f.createRadialGradient(CX - R * 0.1, CY - R * 0.92, 0, CX - R * 0.1, CY - R * 0.92, R * 0.55);
+      shine.addColorStop(0, 'rgba(255,255,255,.75)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
+      f.fillStyle = shine; f.beginPath(); f.arc(CX, CY, R, 0, TAU); f.fill();
+    };
+
+    const draw = () => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(back, 0, 0);
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw), cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
 
       // Bucket every segment by depth so the far side fades and the near side reads crisp.
       const paths = lineStyles.map(() => new Path2D());
@@ -71,24 +95,20 @@ export class WireGlobeComponent {
       ctx.lineCap = 'round';
       paths.forEach((path, index) => { ctx.strokeStyle = lineStyles[index]; ctx.stroke(path); });
 
-      ctx.save();
-      ctx.shadowColor = 'rgba(168,85,247,.6)'; ctx.shadowBlur = 26 * dpr;
-      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2.2 / scale;
-      ctx.beginPath(); ctx.arc(CX, CY, R, 0, TAU); ctx.stroke();
-      ctx.restore();
-
-      const shine = ctx.createRadialGradient(CX - R * 0.1, CY - R * 0.92, 0, CX - R * 0.1, CY - R * 0.92, R * 0.55);
-      shine.addColorStop(0, 'rgba(255,255,255,.75)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = shine; ctx.beginPath(); ctx.arc(CX, CY, R, 0, TAU); ctx.fill();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(front, 0, 0);
     };
 
+    // Caps the backing store near 2000px square: past that, extra pixels cost far more than they show.
+    const MAX_SIDE = 2048;
     const resize = () => {
       const width = canvas.clientWidth;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!width) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2, MAX_SIDE / width);
       scale = width / 1000;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
-      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+      paintLayers();
       draw();
     };
 
