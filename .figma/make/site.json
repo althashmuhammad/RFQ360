@@ -1,0 +1,10 @@
+{
+  "description": "Explore RFQ360 Pro, an end-to-end procurement platform for trading, distribution, and industrial supply teams to manage RFQs, quotes, purchase orders, and contracts.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

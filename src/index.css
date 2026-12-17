@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  --color-ink: #0f0f1a;
+  --color-ink-muted: #5b5a6e;
+  --color-purple-strong: #5414c9;
+  --ease-glide: cubic-bezier(.22, 1, .36, 1);
+  --ease-press: cubic-bezier(.3, 0, .2, 1);
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes ambient {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+
+/* Liquid blobs ripple against the rounded border while the button fills. */
+@keyframes liquid-wobble {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(1.22, .84); }
+  60% { transform: scale(.88, 1.16); }
+}
+
+@keyframes liquid-glint {
+  0%, 100% { opacity: .55; }
+  50% { opacity: .85; }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    color: var(--color-ink);
+    background: #f8f5ff;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  :where(button, a) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
