@@ -5,26 +5,28 @@ let seq = 0;
 /**
  * Liquid glass pill: a glossy idle state that cross-fades to a deeper liquid state on hover/focus,
  * while a spring "squeeze" follows the cursor along the pill's outline.
- * Usage: <button appLiquid size="lg" (click)="...">Request a Demo</button>
+ * Usage: <button appLiquid size="lg" (click)="...">Request a Demo</button>, or <a appLiquid href="...">…</a>
  * The label is projected; the arrow is part of the button.
  */
 @Component({
-  selector: 'button[appLiquid]',
+  selector: 'button[appLiquid], a[appLiquid]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lg-btn',
     '[class.lg-sm]': "size() === 'sm'",
-    '(pointerenter)': 'onEnter($event)',
-    '(pointermove)': 'onMove($event)',
+    '(pointerenter)': 'onEnter($any($event))',
+    '(pointermove)': 'onMove($any($event))',
     '(pointerleave)': 'onLeave()',
     '(focus)': 'onFocus()',
     '(blur)': 'onLeave()',
+    '[style.width.px]': "size() === 'lg' ? span() : null",
+    '[style.aspect-ratio]': "size() === 'lg' ? span() + ' / 96' : null",
   },
   styles: `
-    :host{position:relative;display:inline-block;width:290px;height:96px;padding:0;border:0;background:none;
+    :host{position:relative;display:inline-block;width:290px;max-width:100%;height:auto;aspect-ratio:290/96;padding:0;border:0;background:none;text-decoration:none;
       cursor:pointer;font:600 17px Inter,system-ui,sans-serif;color:#fff;outline:none;
       -webkit-tap-highlight-color:transparent}
-    :host(.lg-sm){width:212px;height:70px;margin-block:-3px;font-size:14px}
+    :host(.lg-sm){width:212px;height:70px;aspect-ratio:auto;margin-block:-3px;font-size:14px}
     .lg-art,.lg-glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     .lg-glass{-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%)}
     .lg-art{overflow:visible;filter:drop-shadow(0 14px 16px rgba(123,63,232,.28));transition:filter .45s}
@@ -46,7 +48,7 @@ let seq = 0;
   `,
   template: `
     <span #glass class="lg-glass"></span>
-    <svg class="lg-art" viewBox="0 0 290 96" aria-hidden="true">
+    <svg class="lg-art" [attr.viewBox]="'0 0 ' + span() + ' 96'" aria-hidden="true">
       <defs>
         <path #shape [attr.id]="id('shape')" />
         <clipPath [attr.id]="id('clip')"><use [attr.href]="ref('shape')" /></clipPath>
@@ -67,13 +69,13 @@ let seq = 0;
 
       <g [attr.clip-path]="url('clip')">
         <!-- default state -->
-        <g class="lg-idle">
+        <g class="lg-idle" [attr.transform]="stretch()">
           <rect width="290" height="96" [attr.fill]="url('a')" opacity=".95" />
           <ellipse cx="225" cy="74" rx="52" ry="30" [attr.fill]="url('deep')" />
           <rect x="50" y="21" width="190" height="24" rx="12" [attr.fill]="url('gloss')" />
         </g>
         <!-- hover state -->
-        <g class="lg-hover">
+        <g class="lg-hover" [attr.transform]="stretch()">
           <rect width="290" height="96" [attr.fill]="url('b')" />
           <ellipse cx="34" cy="27" rx="38" ry="19" [attr.fill]="url('pink')" />
           <ellipse cx="258" cy="27" rx="44" ry="23" [attr.fill]="url('pink')" />
@@ -96,8 +98,10 @@ let seq = 0;
 })
 export class LiquidButtonComponent {
   readonly size = input<'sm' | 'lg'>('lg');
+  /** Width of the pill's drawing in px at the large size (290 is the original design); widen it for longer labels. */
+  readonly span = input(290);
 
-  private readonly host = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly shape = viewChild.required<ElementRef<SVGPathElement>>('shape');
   private readonly glass = viewChild.required<ElementRef<HTMLSpanElement>>('glass');
   private readonly uid = ++seq;
@@ -111,18 +115,19 @@ export class LiquidButtonComponent {
   protected id(name: string) { return `lg-${name}-${this.uid}`; }
   protected ref(name: string) { return `#${this.id(name)}`; }
   protected url(name: string) { return `url(#${this.id(name)})`; }
+  protected stretch() { return this.span() === 290 ? null : `scale(${this.span() / 290} 1)`; }
 
   constructor() {
-    if (!this.host.hasAttribute('type')) this.host.type = 'button';
+    if (this.host instanceof HTMLButtonElement && !this.host.hasAttribute('type')) this.host.type = 'button';
     const destroyRef = inject(DestroyRef);
-    afterNextRender(() => this.draw());
+    afterNextRender(() => { this.mx = this.mTarget = this.span() / 2; this.draw(); });
     destroyRef.onDestroy(() => cancelAnimationFrame(this.raf));
   }
 
   private path(t: number, mx: number) {
     const SQUEEZE = 0.09, SPREAD = 34; // strength and width of the pinch
-    const cx = 145, cy = 46;
-    const w = 236 + 22 * t, h = 55 + 2 * t, r = h / 2;
+    const cx = this.span() / 2, cy = 46;
+    const w = this.span() - 54 + 22 * t, h = 55 + 2 * t, r = h / 2;
     const L = cx - w / 2, R = cx + w / 2;
     const pts: string[] = [];
     const add = (x: number, y: number) => {
@@ -143,11 +148,11 @@ export class LiquidButtonComponent {
     return 'M' + pts.join('L') + 'Z';
   }
 
-  // The clip path is in the 290×96 viewBox; scale it for the small size so the glass blur lines up.
+  // The clip path is in viewBox units; scale it to the rendered size so the glass blur lines up.
   private draw() {
     const d = this.path(this.t, this.mx);
     this.shape().nativeElement.setAttribute('d', d);
-    const k = this.host.clientWidth / 290 || 1;
+    const k = this.host.clientWidth / this.span() || 1;
     const clip = k === 1 ? d : d.replace(/-?\d+(\.\d+)?/g, (n) => (parseFloat(n) * k).toFixed(2));
     this.glass().nativeElement.style.clipPath = `path('${clip}')`;
   }
@@ -170,11 +175,11 @@ export class LiquidButtonComponent {
 
   private toX(event: PointerEvent) {
     const box = this.host.getBoundingClientRect();
-    return ((event.clientX - box.left) * 290) / box.width;
+    return ((event.clientX - box.left) * this.span()) / box.width;
   }
 
   protected onEnter(event: PointerEvent) { this.mx = this.mTarget = this.toX(event); this.target = 1; this.run(); }
   protected onMove(event: PointerEvent) { this.mTarget = this.toX(event); this.target = 1; this.run(); }
   protected onLeave() { this.target = 0; this.run(); }
-  protected onFocus() { if (this.host.matches(':focus-visible')) { this.mTarget = 145; this.target = 1; this.run(); } }
+  protected onFocus() { if (this.host.matches(':focus-visible')) { this.mTarget = this.span() / 2; this.target = 1; this.run(); } }
 }

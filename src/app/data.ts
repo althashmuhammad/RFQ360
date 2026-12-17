@@ -15,13 +15,33 @@ export const features: Feature[] = [
 
 // Cards placed along the globe's rim from the xl breakpoint. angle: degrees from the top of the globe, negative = left.
 export const capabilities: Capability[] = [
-  { title: 'Professional Quotation Engine', description: 'Clear, branded quotations', icon: 'receipt', angle: -18, detail: 'Turn supplier prices into clear, branded customer quotations with your margins and terms applied.' },
-  { title: 'GCC & SABER Ready', description: 'Built for Gulf and Saudi requirements', icon: 'shield', angle: 18, detail: 'Handle Gulf and Saudi requirements, including SABER conformity, as part of your quotation and order workflow.' },
-  { title: 'Multi-Supplier Cost Comparison', description: 'Compare supplier offers side by side', icon: 'bars', angle: -40, detail: 'Line up offers from several suppliers side by side to compare prices, lead times and terms before you quote.' },
-  { title: 'Order & Delivery Tracking', description: 'Follow every order to delivery', icon: 'truck', angle: 40, detail: 'Follow each purchase order from confirmation through shipment to delivery, in one place.' },
-  { title: 'RFQ & Sourcing Management', description: 'Create, send and track RFQs', icon: 'document', angle: -60, detail: 'Create requests for quotation, send them to suppliers and track every response.' },
-  { title: 'Commercial Analytics & Visibility', description: 'Costs, margins and status at a glance', icon: 'trend', angle: 60, detail: 'See costs, margins and the status of every RFQ, quote and order at a glance.' },
+  { title: 'Professional Quotation Engine', description: 'Clear, branded quotations', icon: 'receipt', angle: -18, detail: 'Generate branded PDF customer quotes automatically with customizable terms, itemised breakdowns, and margin rules.' },
+  { title: 'GCC & SABER Ready', description: 'Built for Gulf and Saudi requirements', icon: 'shield', angle: 18, detail: 'Built for Saudi Arabia and GCC markets with SAR multi-currency support, exchange rates, SABER costing, and customs charges.' },
+  { title: 'Multi-Supplier Cost Comparison', description: 'Compare supplier offers side by side', icon: 'bars', angle: -40, detail: 'Side-by-side evaluation of supplier quotes on price, payment terms, Incoterms, delivery timelines, and profitability.' },
+  { title: 'Order & Delivery Tracking', description: 'Follow every order to delivery', icon: 'truck', angle: 40, detail: 'Convert accepted quotes into customer POs, manage vendor purchase orders, track shipment milestones, and confirm final delivery.' },
+  { title: 'RFQ & Sourcing Management', description: 'Create, send and track RFQs', icon: 'document', angle: -60, detail: 'Centralise customer inquiries, assign sales engineers, issue supplier RFQs, and track every request status in real time.' },
+  { title: 'Commercial Analytics & Visibility', description: 'Costs, margins and status at a glance', icon: 'trend', angle: 60, detail: 'Real-time analytics on win rates, gross margin analysis, sales performance, and complete commercial visibility.' },
 ];
+
+// The capabilities in the order the suite section lists them (same items as the hero rim cards).
+const byTitle = (title: string) => capabilities.find((item) => item.title === title)!;
+export const suite: Capability[] = [
+  'RFQ & Sourcing Management',
+  'Multi-Supplier Cost Comparison',
+  'GCC & SABER Ready',
+  'Professional Quotation Engine',
+  'Order & Delivery Tracking',
+  'Commercial Analytics & Visibility',
+].map(byTitle);
+
+export const glance = [
+  { value: 'End-to-End', label: 'Procurement' },
+  { value: 'SAR / USD', label: 'Multi-Currency' },
+  { value: 'Zero', label: 'Excel Dependence' },
+  { value: 'SABER', label: '& GCC Ready' },
+];
+
+export const audiences = ['Trading Companies', 'Industrial Suppliers', 'Wholesale Distributors', 'GCC Sourcing Teams'];
 
 export const navigation: NavGroup[] = [
   { label: 'Products', items: [

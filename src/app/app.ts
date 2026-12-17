@@ -5,10 +5,11 @@ import { HeroComponent } from './hero.component';
 import { PanelDialogComponent } from './panel-dialog.component';
 import { ParallaxDirective } from './parallax.directive';
 import { SiteHeaderComponent } from './site-header.component';
+import { SuiteSectionComponent } from './suite-section.component';
 
 @Component({
   selector: 'app-root',
-  imports: [SiteHeaderComponent, HeroComponent, FeatureCardsComponent, PanelDialogComponent, ParallaxDirective],
+  imports: [SiteHeaderComponent, HeroComponent, FeatureCardsComponent, PanelDialogComponent, ParallaxDirective, SuiteSectionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main appParallax id="top" class="relative isolate flex min-h-svh flex-col overflow-hidden rounded-b-[clamp(36px,5vw,80px)] border-b border-white bg-[#F8F5FF]">
@@ -21,6 +22,7 @@ import { SiteHeaderComponent } from './site-header.component';
       <app-feature-cards (open)="openPanel($event)" />
       <app-panel-dialog [(panel)]="panel" [(focusArea)]="focusArea" [(preview)]="preview" [trigger]="trigger()" />
     </main>
+    <app-suite-section />
   `,
 })
 export class App {

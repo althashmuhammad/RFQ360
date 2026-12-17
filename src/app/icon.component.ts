@@ -41,6 +41,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       @case ('shield') { <svg:path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><svg:path d="M8.5 12l2.5 2.5 4.5-5" /> }
       @case ('receipt') { <svg:path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z" /><svg:path d="M9 8h6M9 12h6" /> }
       @case ('truck') { <svg:path d="M3 6h11v11H3zM14 10h4l3 3v4h-7" /><svg:circle cx="7" cy="18" r="2" /><svg:circle cx="17" cy="18" r="2" /> }
+      @case ('check') { <svg:path d="m5 12.5 4.5 4.5L19 7.5" /> }
       @case ('trend') { <svg:path d="M3 17l6-6 4 4 8-9" /><svg:path d="M15 6h6v6" /> }
     }
   `,
