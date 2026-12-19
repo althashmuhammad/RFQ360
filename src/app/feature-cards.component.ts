@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { Capability, OpenRequest, capabilities } from './data';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Capability, capabilities } from './data';
+import { PanelService } from './panel.service';
 import { IconComponent } from './icon.component';
 import { WireGlobeComponent } from './wire-globe.component';
 import { depth, glass, press } from './ui';
@@ -33,7 +34,7 @@ const SPHERE = 36, RIM = 1.08;
     <ul class="relative z-10 mx-auto grid w-full max-w-[430px] gap-4 px-6 pt-4 pb-16 sm:max-w-[760px] sm:grid-cols-2 sm:gap-5 sm:px-8 xl:absolute xl:top-[calc(var(--gap)_-_var(--frame)*0.14)] xl:left-1/2 xl:block xl:size-[var(--frame)] xl:max-w-none xl:-translate-x-1/2 xl:p-0 xl:pointer-events-none" [style.transform]="offset">
       @for (card of cards; track card.title) {
         <li class="xl:pointer-events-auto xl:absolute xl:w-[clamp(256px,18vw,292px)] xl:-translate-x-1/2 xl:-translate-y-1/2" [style.left]="left(card)" [style.top]="top(card)">
-          <button type="button" (click)="open.emit({ state: { kind: 'detail', item: card }, trigger: $any($event.currentTarget) })" [class]="cardClass">
+          <button type="button" (click)="panels.open({ state: { kind: 'detail', item: card }, trigger: $any($event.currentTarget) })" [class]="cardClass">
             <span class="grid size-11 shrink-0 place-items-center rounded-[14px] border border-white/80 bg-[linear-gradient(145deg,#fdf8ff,#e6d6fd_70%,#d6cafc)] text-[#6d28d9] shadow-[inset_0_1px_2px_#fff,0_4px_12px_-4px_#7045bc40] transition-[scale] duration-[380ms] ease-spring motion-safe:group-hover:scale-[1.06]">
               <svg [appIcon]="card.icon" class="size-[22px]"></svg>
             </span>
@@ -48,7 +49,7 @@ const SPHERE = 36, RIM = 1.08;
   `,
 })
 export class FeatureCardsComponent {
-  readonly open = output<OpenRequest>();
+  protected readonly panels = inject(PanelService);
   protected readonly cards = capabilities;
   protected readonly offset = depth(-10, -7);
   protected readonly cardClass = `group flex min-h-[72px] w-full items-center gap-3.5 rounded-[22px] py-3 pr-4 pl-3 text-left hover:bg-white/60 hover:shadow-[inset_0_1px_0_white,0_0_0_1px_#7c3aed55,0_24px_50px_-18px_#6333be55] motion-safe:hover:-translate-y-1 motion-safe:active:translate-y-0 ${glass} ${press}`;

@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, effect, ElementRef, input, model, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { DialogState, features } from './data';
 import { IconComponent } from './icon.component';
+import { PanelService } from './panel.service';
 import { frostedMenu, press, purpleButton } from './ui';
 
 @Component({
@@ -49,10 +50,11 @@ import { frostedMenu, press, purpleButton } from './ui';
   `,
 })
 export class PanelDialogComponent {
-  readonly panel = model<DialogState | null>(null);
-  readonly trigger = input<HTMLElement | null>(null);
-  readonly focusArea = model('');
-  readonly preview = model(false);
+  private readonly panels = inject(PanelService);
+  protected readonly panel = this.panels.panel;
+  protected readonly trigger = this.panels.trigger;
+  protected readonly focusArea = this.panels.focusArea;
+  protected readonly preview = this.panels.preview;
 
   protected readonly features = features;
   protected readonly press = press;

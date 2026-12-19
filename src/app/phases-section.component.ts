@@ -1,18 +1,19 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { OpenRequest, Phase, phases } from './data';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Phase, phases } from './data';
 import { IconComponent } from './icon.component';
 import { LiquidButtonComponent } from './liquid-button.component';
 import { RevealDirective } from './reveal.directive';
 import { accentText, eyebrow, glass, iconTile, press, sectionTitle } from './ui';
 
-/** "Product Phases": three phase cards (Learn More opens the detail dialog), then the closing Visit Site button. */
+/** "Product Phases": three phase cards (Learn More goes to that phase on the Product page), then Explore the Product. */
 @Component({
   selector: 'app-phases-section',
-  imports: [IconComponent, LiquidButtonComponent, RevealDirective],
+  imports: [IconComponent, LiquidButtonComponent, RevealDirective, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'relative block' },
   template: `
-    <section aria-labelledby="phases-title" class="mx-auto w-full max-w-6xl px-6 pt-32 pb-32 sm:px-8 xl:pt-40">
+    <section aria-labelledby="phases-title" class="mx-auto w-full max-w-6xl px-6 pt-32 sm:px-8 xl:pt-40">
       <header class="text-center" appReveal>
         <p [class]="'mx-auto mb-5 ' + eyebrow"><span class="size-1.5 rounded-full bg-[#7c3aed] shadow-[0_0_0_3px_#7c3aed26]"></span>Product Phases</p>
         <h2 id="phases-title" [class]="sectionTitle">One Platform. <span [class]="accentText">Three Powerful Phases.</span></h2>
@@ -31,9 +32,9 @@ import { accentText, eyebrow, glass, iconTile, press, sectionTitle } from './ui'
               <p [class]="'mt-3 text-[16px] leading-snug font-semibold ' + accentText">{{ phase.tagline }}</p>
               <p class="mt-3 text-[15px] leading-relaxed text-ink-muted">{{ phase.detail }}</p>
               <div class="mt-auto pt-8">
-                <button type="button" (click)="learnMore(phase, $event)" [class]="learnClass">
+                <a routerLink="/product" [fragment]="'phase-' + (i + 1)" [class]="learnClass">
                   Learn More<span class="sr-only"> about {{ phase.title }}</span>
-                </button>
+                </a>
               </div>
             </article>
           </li>
@@ -41,31 +42,23 @@ import { accentText, eyebrow, glass, iconTile, press, sectionTitle } from './ui'
       </ul>
 
       <div class="mt-24 flex justify-center" appReveal>
-        <a appLiquid [span]="380" href="https://rfq360pro.com" target="_blank" rel="noopener">Visit Site (rfq360pro.com)</a>
+        <a appLiquid [span]="340" routerLink="/product">Explore the Product</a>
       </div>
     </section>
   `,
 })
 export class PhasesSectionComponent {
-  readonly open = output<OpenRequest>();
   protected readonly phases = phases;
   protected readonly eyebrow = eyebrow;
   protected readonly sectionTitle = sectionTitle;
   protected readonly accentText = accentText;
   protected readonly iconTile = iconTile;
-  protected readonly learnClass = `h-12 w-full rounded-full border border-[#7c3aed]/25 bg-white/60 text-[15px] font-semibold text-ink shadow-[inset_0_1px_0_#fff,0_6px_18px_-10px_#5e35b466] backdrop-blur-xl hover:border-[#7c3aed]/45 hover:bg-white/90 hover:text-[#6d28d9] ${press}`;
+  protected readonly learnClass = `flex h-12 w-full items-center justify-center rounded-full border border-[#7c3aed]/25 bg-white/60 text-[15px] font-semibold text-ink shadow-[inset_0_1px_0_#fff,0_6px_18px_-10px_#5e35b466] backdrop-blur-xl hover:border-[#7c3aed]/45 hover:bg-white/90 hover:text-[#6d28d9] ${press}`;
 
   protected cardClass(phase: Phase) {
     const base = `flex h-full flex-col rounded-[32px] p-8 transition-[translate,box-shadow,background-color] duration-[380ms] ease-glide ${glass}`;
     return phase.featured
       ? `${base} bg-white/70 shadow-[inset_0_1px_0_white,0_0_0_1.5px_#7c3aed59,0_30px_70px_-24px_#6d28d980] lg:-translate-y-2`
       : `${base} hover:bg-white/60 hover:shadow-[inset_0_1px_0_white,0_0_0_1px_#7c3aed40,0_28px_60px_-22px_#6333be66] motion-safe:hover:-translate-y-1`;
-  }
-
-  protected learnMore(phase: Phase, event: Event) {
-    this.open.emit({
-      state: { kind: 'detail', item: { title: phase.title, detail: `${phase.tagline}. ${phase.detail}` } },
-      trigger: event.currentTarget as HTMLElement,
-    });
   }
 }

@@ -1,7 +1,6 @@
 export type Detail = { title: string; detail: string };
 export type Feature = Detail & { description: string; icon: string; position: string };
 export type Capability = Detail & { description: string; icon: string; angle: number };
-export type NavGroup = { label: string; items: Detail[] };
 export type DialogState = { kind: 'detail'; item: Detail } | { kind: 'demo' } | { kind: 'login' };
 export type OpenRequest = { state: DialogState; trigger: HTMLElement };
 
@@ -42,26 +41,6 @@ export const glance = [
 ];
 
 export const audiences = ['Trading Companies', 'Industrial Suppliers', 'Wholesale Distributors', 'GCC Sourcing Teams'];
-
-export const navigation: NavGroup[] = [
-  { label: 'Products', items: [
-    { title: 'RFQ Management', detail: 'Capture requirements and organize incoming requests for quotation.' },
-    { title: 'Quotations', detail: 'Prepare and review commercial quotes before sending them to customers.' },
-    { title: 'Purchase Orders & Contracts', detail: 'Keep purchase orders and contract terms connected to your commercial workflow.' },
-  ] },
-  { label: 'Solutions', items: [
-    { title: 'Procurement Teams', detail: 'Keep sourcing requests, supplier responses, and purchase decisions organized.' },
-    { title: 'Commercial Teams', detail: 'Coordinate quoting, approvals, and order handoffs across your team.' },
-  ] },
-  { label: 'Industries', items: [
-    { title: 'Trading', detail: 'Manage requests and quotes across suppliers and customers.' },
-    { title: 'Distribution', detail: 'Coordinate sourcing, pricing, and purchase orders across your distribution workflow.' },
-    { title: 'Industrial Supply', detail: 'Track detailed requirements and commercial terms for industrial orders.' },
-  ] },
-  { label: 'Resources', items: [features[0], features[2], features[4]] },
-];
-
-export const news: Detail = { title: "What's New", detail: 'Explore the RFQ360 Pro experience, from RFQs and quotations to purchase orders and contracts.' };
 
 export const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

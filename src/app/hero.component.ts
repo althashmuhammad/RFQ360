@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { OpenRequest } from './data';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { LiquidButtonComponent } from './liquid-button.component';
+import { PanelService } from './panel.service';
 import { depth } from './ui';
 
 @Component({
@@ -18,12 +18,12 @@ import { depth } from './ui';
       </h1>
       <p class="mx-auto mt-5 max-w-[40ch] text-[clamp(17px,1.4vw,20px)] leading-[1.5] tracking-[-.012em] text-ink-muted">An end-to-end RFQ, quotation and commercial management platform for trading, distribution and industrial supply.</p>
       <div class="mt-6 flex justify-center">
-        <button appLiquid (click)="open.emit({ state: { kind: 'demo' }, trigger: $any($event.currentTarget) })">Request a Demo</button>
+        <button appLiquid (click)="panels.open({ state: { kind: 'demo' }, trigger: $any($event.currentTarget) })">Request a Demo</button>
       </div>
     </section>
   `,
 })
 export class HeroComponent {
-  readonly open = output<OpenRequest>();
+  protected readonly panels = inject(PanelService);
   protected readonly offset = depth(-6, -5);
 }
